@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【報名表單】10/19、10/26 工作坊說明會</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 20px;
+      display: flex; flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    #qr-code {
+      width: 250px;
+      height: 250px;
+      margin-bottom: 20px;
+    }
+    #thankyou-msg {
+      display: none;
+      text-align: center;
+      font-size: 18px;
+      color: green;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- QR Code 及提示文字，只給桌面或非 LINE 手機用戶 -->
+<div id="qr-container" style="display:none;">
+  <h3>請用手機掃描 QR Code</h3>
+  <img id="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?data=https://cico.pse.is/251019&size=400x400" alt="QR Code">
+  <h3>或點下方網址直接開啟</h3>
+  <h3><a target="external" href = "https://cico.pse.is/251019">https://cico.pse.is/251019</a></h3>
+  <h5>如發生迴圈<a target="external" href = "https://forms.fillout.com/t/6ecV9V245Nus">請改由此填寫</a></h5>
+</div>
+
+<div id="thankyou-msg">感謝填寫！我們已收到你的預約資訊。</div>
+
+<script>
+  const LIFF_ID = "2001467446-wOm9LYPW"; // 替換成你的 LIFF ID
+  const FILL_OUT_BASE_URL = "https://forms.fillout.com/t/6ecV9V245Nus"; // 替換你的 Fillout 表單
+
+  function isLINEApp() {
+    return /line\//i.test(navigator.userAgent);
+  }
+
+  function isMobile() {
+    return /Mobi|Android|iPhone/i.test(navigator.userAgent);
+  }
+
+
+
+  async function main() {
+    // LINE App 手機版 → 秒轉 Fillout
+    if (isLINEApp()) {
+      await liff.init({ liffId: LIFF_ID });
+      if (!liff.isLoggedIn()) liff.login();
+      const profile = await liff.getProfile();
+      const userId = profile.userId;
+
+      // 自動帶入 userId
+      const filloutURL = `${FILL_OUT_BASE_URL}?userid=${userId}&redirect_url=${encodeURIComponent(window.location.href + "?submitted=true")}`;
+      window.location.href = filloutURL;
+      return; // 停止渲染 QR Code
+    }
+
+    // 桌面端或手機非 LINE App → 顯示 QR Code
+    const qrContainer = document.getElementById("qr-container");
+    qrContainer.style.display = "block";
+
+    // 判斷 Fillout 提交完成
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("submitted") === "true") {
+      document.getElementById("thankyou-msg").style.display = "block";
+    }
+  }
+
+  main();
+</script>
+
+</body>
+</html>
